@@ -174,9 +174,7 @@ class BahmniRepository:
                 ("PAT-1003", "ANON-0103", "18-29", 24, "F", "Sara Nawaz", "+92-300-1110103"),
                 ("PAT-1004", "ANON-0104", "45-59", 51, "M", "Imran Qureshi", "+92-300-1110104"),
             ]
-            conn.executemany(
-                "INSERT INTO patients VALUES (?, ?, ?, ?, ?, ?, ?)", patients
-            )
+            conn.executemany("INSERT INTO patients VALUES (?, ?, ?, ?, ?, ?, ?)", patients)
             services = [
                 ("SRV-GEN", "General Medicine", 20, "Internal Medicine"),
                 ("SRV-CAR", "Cardiology", 30, "Cardiology"),
@@ -455,9 +453,7 @@ class BahmniRepository:
 
     def list_predictions(self) -> list[AIPrediction]:
         with self._connect() as conn:
-            rows = conn.execute(
-                "SELECT * FROM ai_predictions ORDER BY scored_at DESC"
-            ).fetchall()
+            rows = conn.execute("SELECT * FROM ai_predictions ORDER BY scored_at DESC").fetchall()
             out: list[AIPrediction] = []
             for row in rows:
                 d = dict(row)

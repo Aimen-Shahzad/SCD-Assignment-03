@@ -14,7 +14,7 @@ VALID_STATUSES = {"Scheduled", "CheckedIn", "Completed", "Cancelled", "Missed"}
 
 
 class BookingService:
-    """Manages authoritative appointment creation and status updates (FR-01, FR-04, TC-08, TC-19)."""
+    """Manages authoritative appointment creation and status updates (FR-01, FR-04)."""
 
     def __init__(self, repo: BahmniRepository) -> None:
         self._repo = repo

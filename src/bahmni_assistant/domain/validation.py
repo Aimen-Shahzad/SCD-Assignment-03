@@ -79,9 +79,7 @@ def _require_int(raw: dict[str, Any], field: str, min_val: int, max_val: int) ->
                     field, f"Field '{field}' must be an integer, got '{raw[field]}'.", "TYPE_ERROR"
                 ) from exc
         else:
-            raise ValidationError(
-                field, f"Field '{field}' must be an integer.", "TYPE_ERROR"
-            )
+            raise ValidationError(field, f"Field '{field}' must be an integer.", "TYPE_ERROR")
     if val < min_val or val > max_val:
         raise ValidationError(
             field,
@@ -147,9 +145,7 @@ def validate_booking_request(raw: dict[str, Any]) -> dict[str, Any]:
         ) from exc
     location_id = _require_str(raw, "location_id", max_length=64)
     provider_id = sanitize_text(str(raw.get("provider_id", "")), "provider_id", 64) or None
-    service_type = sanitize_text(
-        str(raw.get("service_type", "Follow-up")), "service_type", 64
-    )
+    service_type = sanitize_text(str(raw.get("service_type", "Follow-up")), "service_type", 64)
     notes = sanitize_text(str(raw.get("notes", "")), "notes", MAX_TEXT_LENGTH)
     return {
         "patient_id": patient_id,

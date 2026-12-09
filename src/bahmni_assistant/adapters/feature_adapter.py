@@ -27,7 +27,8 @@ class FeatureAdapter:
     ) -> ValidationOutcome:
         """Build and validate minimized features without ever passing patient name/phone."""
         sched_dt = datetime.fromisoformat(appointment.scheduled_at.replace("Z", "+00:00"))
-        appt_dt = datetime.fromisoformat(f"{appointment.appointment_date}T{appointment.start_time}:00+00:00")
+        appt_iso = f"{appointment.appointment_date}T{appointment.start_time}:00+00:00"
+        appt_dt = datetime.fromisoformat(appt_iso)
         lead_time_days = max(0, (appt_dt.date() - sched_dt.date()).days)
 
         raw: dict[str, Any] = {

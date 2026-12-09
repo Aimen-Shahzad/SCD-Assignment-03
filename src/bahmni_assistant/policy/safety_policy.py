@@ -38,7 +38,8 @@ class SafetyPolicy:
     def evaluate_deterministic_checks(self, features: ValidatedFeatures) -> list[str]:
         """Return neutral rule-based clinical/scheduling checks (displayed in teal in UI)."""
         checks: list[str] = [
-            f"Booking remains confirmed (auto-cancel prohibited: {not self._policy.allow_auto_cancel})",
+            "Booking remains confirmed "
+            f"(auto-cancel prohibited: {not self._policy.allow_auto_cancel})",
             f"Prior visits: {features.prior_appointments} (no-shows: {features.prior_no_shows})",
             f"Lead time: {features.lead_time_days} days",
             "SMS reminder opted in" if features.sms_opt_in else "Patient opted out of SMS",
@@ -58,11 +59,7 @@ class SafetyPolicy:
             )
 
         if result.used_fallback or result.quality_status == "FALLBACK_RULES":
-            action = (
-                "SMS_REMINDER"
-                if result.risk_tier in {"medium", "high"}
-                else "NORMAL_HANDLING"
-            )
+            action = "SMS_REMINDER" if result.risk_tier in {"medium", "high"} else "NORMAL_HANDLING"
             return PolicyDecision(
                 recommended_action=action,
                 review_status="FALLBACK",
@@ -74,9 +71,7 @@ class SafetyPolicy:
 
         # Deterministic confidence boundary check (TC-12, TC-13, TC-29)
         low_confidence = result.confidence < self._policy.confidence_threshold
-        high_risk_gate = (
-            self._policy.require_review_for_high_risk and result.risk_tier == "high"
-        )
+        high_risk_gate = self._policy.require_review_for_high_risk and result.risk_tier == "high"
 
         if low_confidence:
             return PolicyDecision(
@@ -95,7 +90,9 @@ class SafetyPolicy:
             return PolicyDecision(
                 recommended_action="STAFF_OUTREACH_REVIEW",
                 review_status="PENDING_REVIEW",
-                uncertainty_label=f"High Risk Requires Staff Approval (conf {result.confidence:.2f})",
+                uncertainty_label=(
+                    f"High Risk Requires Staff Approval (conf {result.confidence:.2f})"
+                ),
                 requires_human_review=True,
                 reason="High no-show risk requires authorized staff approval before outreach.",
                 booking_mutation_permitted=False,

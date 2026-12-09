@@ -102,10 +102,14 @@ class ExternalHTTPProvider(PredictionService):
                 status_code = getattr(resp, "status", 200)
         except urllib.error.HTTPError as exc:
             if exc.code in (401, 403):
-                raise ProviderError("AUTH_ERROR", f"External AI rejected credentials ({exc.code}).") from exc
+                raise ProviderError(
+                    "AUTH_ERROR", f"External AI rejected credentials ({exc.code})."
+                ) from exc
             raise ProviderError("HTTP_ERROR", f"External AI HTTP error ({exc.code}).") from exc
         except (urllib.error.URLError, TimeoutError) as exc:
-            raise ProviderError("TIMEOUT_OR_UNREACHABLE", f"External AI unavailable: {exc}") from exc
+            raise ProviderError(
+                "TIMEOUT_OR_UNREACHABLE", f"External AI unavailable: {exc}"
+            ) from exc
 
         if status_code >= 400:
             raise ProviderError("HTTP_ERROR", f"External AI returned HTTP {status_code}.")
@@ -115,13 +119,20 @@ class ExternalHTTPProvider(PredictionService):
         except json.JSONDecodeError as exc:
             raise ProviderError("MALFORMED_RESPONSE", "External AI returned invalid JSON.") from exc
 
-        if not isinstance(parsed, dict) or "risk_probability" not in parsed or "confidence" not in parsed:
-            raise ProviderError("MALFORMED_RESPONSE", "External AI response missing required fields.")
+        if (
+            not isinstance(parsed, dict)
+            or "risk_probability" not in parsed
+            or "confidence" not in parsed
+        ):
+            raise ProviderError(
+                "MALFORMED_RESPONSE", "External AI response missing required fields."
+            )
 
         latency_ms = round((time.perf_counter() - t0) * 1000.0, 3)
         prob = float(parsed["risk_probability"])
         conf = float(parsed["confidence"])
-        tier = str(parsed.get("risk_tier", "high" if prob >= 0.65 else ("medium" if prob >= 0.35 else "low")))
+        default_tier = "high" if prob >= 0.65 else ("medium" if prob >= 0.35 else "low")
+        tier = str(parsed.get("risk_tier", default_tier))
         return StandardPredictionResult(
             risk_probability=prob,
             confidence=conf,

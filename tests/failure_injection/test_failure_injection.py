@@ -17,6 +17,7 @@ from bahmni_assistant.web.app import BahmniApplication
 
 def test_tc20_model_or_api_unavailable(app: BahmniApplication) -> None:
     """TC-20 (FI, REQ-13): Unavailable provider triggers fallback and keeps booking usable."""
+
     class _OfflineProvider(PredictionService):
         provider_name = "offline_api"
         model_version = "offline-v1"
@@ -70,6 +71,7 @@ def test_tc22_partial_data_reaches_service_directly(app: BahmniApplication) -> N
 
 def test_tc23_output_violates_business_rule(app: BahmniApplication) -> None:
     """TC-23 (FI, REQ-03): Invalid category / impossible value blocked and fallback applied."""
+
     class _ImpossibleOutputProvider(PredictionService):
         provider_name = "broken_llm"
         model_version = "broken-v1"

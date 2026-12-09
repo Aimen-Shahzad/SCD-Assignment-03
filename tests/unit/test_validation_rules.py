@@ -103,15 +103,14 @@ def test_tc06_deterministic_rules_repeatable(
         (r.risk_probability, r.confidence, r.risk_tier, r.explanation)
         for r in (rules.predict_risk(outcome.features) for _ in range(10))
     ]
-    assert len(set(tuple(x) for x in (
-        (p, c, t, tuple(e)) for p, c, t, e in outputs
-    ))) == 1
+    assert len(set(tuple(x) for x in ((p, c, t, tuple(e)) for p, c, t, e in outputs))) == 1
 
 
 def test_tc09_adapter_returns_standard_result_object(
     test_config: AppConfig, valid_feature_payload: dict[str, object]
 ) -> None:
     """TC-09 (UT, REQ-05): Adapter returns standard result with required fields."""
+
     class _MockProvider(PredictionService):
         provider_name = "mock_ai"
         model_version = "mock-v1"

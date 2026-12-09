@@ -6,12 +6,13 @@ import json
 import time
 from pathlib import Path
 
+from eval.run_evaluation import run_evaluation
+
 from bahmni_assistant.adapters.ai_provider import PredictionService
 from bahmni_assistant.adapters.ml_models import LogisticRegressionModel
 from bahmni_assistant.domain.entities import StandardPredictionResult, ValidatedFeatures
 from bahmni_assistant.services.worker import build_provider
 from bahmni_assistant.web.app import BahmniApplication
-from eval.run_evaluation import run_evaluation
 
 
 class _FixedMockProvider(PredictionService):
@@ -106,7 +107,7 @@ def test_tc13_low_confidence_goes_to_human_review(app: BahmniApplication) -> Non
 
 
 def test_tc14_timeout_triggers_fallback_quickly(app: BahmniApplication) -> None:
-    """TC-14 (IT, REQ-08): Timeout cancels waiting at timeout and returns fallback without hanging."""
+    """TC-14 (IT, REQ-08): Timeout cancels waiting at timeout and returns fallback."""
     app.config.timeout_seconds = 0.10
     app.worker.swap_provider(_FixedMockProvider(delay_s=1.2))
     t0 = time.perf_counter()
@@ -144,7 +145,7 @@ def test_tc17_logging_complete_and_pii_safe(app: BahmniApplication) -> None:
 
 
 def test_tc18_human_review_saved_as_feedback(app: BahmniApplication) -> None:
-    """TC-18 (IT, REQ-12): Accept and Edit review decisions persist with reviewer & corrected value."""
+    """TC-18 (IT, REQ-12): Accept and Edit decisions persist with reviewer & corrected value."""
     app.worker.swap_provider(_FixedMockProvider(prob=0.78, confidence=0.60, tier="high"))
     r1 = app.worker.assess_appointment("APT-2026-0001", force_reassess=True)
     r2 = app.worker.assess_appointment("APT-2026-0002", force_reassess=True)
@@ -180,7 +181,10 @@ def test_tc38_and_tc39_evaluation_reproducible(tmp_path: Path) -> None:
     r1 = run_evaluation(seed=42, n_samples=600, out_dir=tmp_path / "run1")
     r2 = run_evaluation(seed=42, n_samples=600, out_dir=tmp_path / "run2")
     assert "rules_only" in r1["models"] and "gradient_boosted_tree" in r1["models"]
-    assert r1["models"]["rules_only"]["overall"]["auroc"] == r2["models"]["rules_only"]["overall"]["auroc"]
+    assert (
+        r1["models"]["rules_only"]["overall"]["auroc"]
+        == r2["models"]["rules_only"]["overall"]["auroc"]
+    )
     assert (
         r1["models"]["gradient_boosted_tree"]["overall"]["auroc"]
         == r2["models"]["gradient_boosted_tree"]["overall"]["auroc"]

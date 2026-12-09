@@ -240,33 +240,36 @@ def make_handler(app: BahmniApplication) -> type[BaseHTTPRequestHandler]:
                 force = bool(body.get("force_reassess", False))
                 feature_age = float(body.get("feature_age_hours", 0.0))
 
-                if simulate == "outage":
-                    class _DownProvider:
-                        provider_name = "simulated_outage"
-                        model_version = "down-v0"
+                try:
+                    if simulate == "outage":
 
-                        def predict_risk(self, _features: Any) -> Any:
-                            raise ProviderError("PROVIDER_UNAVAILABLE", "Simulated AI service outage")
+                        class _DownProvider:
+                            provider_name = "simulated_outage"
+                            model_version = "down-v0"
 
-                    orig = app.worker.provider
-                    app.worker.swap_provider(_DownProvider())  # type: ignore[arg-type]
-                    try:
-                        res = app.worker.assess_appointment(appt_id, force_reassess=True)
-                    finally:
-                        app.worker.swap_provider(orig)
-                elif simulate == "missing_data":
-                    feature_age = 999.0
-                    res = app.worker.assess_appointment(
-                        appt_id, feature_age_hours=feature_age, force_reassess=True
-                    )
-                else:
-                    try:
+                            def predict_risk(self, _features: Any) -> Any:
+                                raise ProviderError(
+                                    "PROVIDER_UNAVAILABLE", "Simulated AI service outage"
+                                )
+
+                        orig = app.worker.provider
+                        app.worker.swap_provider(_DownProvider())  # type: ignore[arg-type]
+                        try:
+                            res = app.worker.assess_appointment(appt_id, force_reassess=True)
+                        finally:
+                            app.worker.swap_provider(orig)
+                    elif simulate == "missing_data":
+                        feature_age = 999.0
+                        res = app.worker.assess_appointment(
+                            appt_id, feature_age_hours=feature_age, force_reassess=True
+                        )
+                    else:
                         res = app.worker.assess_appointment(
                             appt_id, feature_age_hours=feature_age, force_reassess=force
                         )
-                    except ValidationError as exc:
-                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": exc.message})
-                        return
+                except ValidationError as exc:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": exc.message})
+                    return
 
                 p = res.prediction
                 self._send_json(

@@ -29,6 +29,8 @@ if str(PROJECT_ROOT) not in sys.path:
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
+from data.synthetic_appointments import generate_synthetic_dataset  # noqa: E402
+
 from bahmni_assistant.adapters.ai_provider import PredictionService  # noqa: E402
 from bahmni_assistant.adapters.ml_models import (  # noqa: E402
     GradientBoostedTreeModel,
@@ -36,7 +38,6 @@ from bahmni_assistant.adapters.ml_models import (  # noqa: E402
 )
 from bahmni_assistant.adapters.rules_baseline import RulesOnlyBaseline  # noqa: E402
 from bahmni_assistant.domain.entities import ValidatedFeatures  # noqa: E402
-from data.synthetic_appointments import generate_synthetic_dataset  # noqa: E402
 
 
 def _row_to_validated_features(row: dict[str, Any]) -> ValidatedFeatures:
@@ -127,9 +128,7 @@ def _evaluate_model(
         "common_cases": _compute_metrics(
             [y_all[i] for i in common_idx], [p_all[i] for i in common_idx]
         ),
-        "rare_cases": _compute_metrics(
-            [y_all[i] for i in rare_idx], [p_all[i] for i in rare_idx]
-        ),
+        "rare_cases": _compute_metrics([y_all[i] for i in rare_idx], [p_all[i] for i in rare_idx]),
         "latency_ms": {
             "mean": round(float(np.mean(latencies)), 4),
             "p50": round(float(p50), 4),

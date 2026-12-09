@@ -95,9 +95,7 @@ class SklearnAttendanceModel(PredictionService):
         self.provider_name = provider_name
         self.model_version = model_version
         self.seed = seed
-        self._pipeline = Pipeline(
-            steps=[("prep", _build_preprocessor()), ("clf", estimator)]
-        )
+        self._pipeline = Pipeline(steps=[("prep", _build_preprocessor()), ("clf", estimator)])
         rows = train_rows if train_rows is not None else generate_synthetic_dataset(seed=seed).train
         x_train = _DictArrayWrapper.transform_rows(rows)
         y_train = np.array([int(r["label"]) for r in rows], dtype=int)
@@ -176,9 +174,7 @@ class SklearnAttendanceModel(PredictionService):
 class LogisticRegressionModel(SklearnAttendanceModel):
     """LogisticRegressionModel (A2 Table 1.1)."""
 
-    def __init__(
-        self, seed: int = 42, train_rows: list[dict[str, Any]] | None = None
-    ) -> None:
+    def __init__(self, seed: int = 42, train_rows: list[dict[str, Any]] | None = None) -> None:
         super().__init__(
             provider_name="logistic_regression",
             model_version="logreg-v1.0.0",
@@ -191,9 +187,7 @@ class LogisticRegressionModel(SklearnAttendanceModel):
 class GradientBoostedTreeModel(SklearnAttendanceModel):
     """GradientBoostedTreeModel (A2 Table 1.1)."""
 
-    def __init__(
-        self, seed: int = 42, train_rows: list[dict[str, Any]] | None = None
-    ) -> None:
+    def __init__(self, seed: int = 42, train_rows: list[dict[str, Any]] | None = None) -> None:
         super().__init__(
             provider_name="gradient_boosted_tree",
             model_version="gbt-v1.0.0",

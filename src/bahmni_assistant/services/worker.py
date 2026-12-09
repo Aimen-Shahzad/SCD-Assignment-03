@@ -119,9 +119,7 @@ class RiskAssessmentWorker:
         self._provider = new_provider
         self._cb.record_success()
 
-    def _call_provider_with_timeout(
-        self, features: ValidatedFeatures
-    ) -> StandardPredictionResult:
+    def _call_provider_with_timeout(self, features: ValidatedFeatures) -> StandardPredictionResult:
         pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
         future = pool.submit(self._provider.predict_risk, features)
         try:

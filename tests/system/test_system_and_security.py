@@ -9,7 +9,6 @@ import threading
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
-from pathlib import Path
 
 from bahmni_assistant.adapters.ml_models import LogisticRegressionModel
 from bahmni_assistant.config import PROJECT_ROOT
@@ -25,7 +24,10 @@ def _start_test_server(app: BahmniApplication) -> tuple[ThreadingHTTPServer, str
 
 
 def _http_json(
-    url: str, method: str = "GET", payload: dict[str, object] | None = None, headers: dict[str, str] | None = None
+    url: str,
+    method: str = "GET",
+    payload: dict[str, object] | None = None,
+    headers: dict[str, str] | None = None,
 ) -> tuple[int, dict[str, object]]:
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     req = urllib.request.Request(url, data=data, method=method)
@@ -40,7 +42,7 @@ def _http_json(
 
 
 def test_tc15_and_tc35_to_tc37_end_to_end_ui_and_api(app: BahmniApplication) -> None:
-    """TC-15, TC-35, TC-36, TC-37 (ST, REQ-09, REQ-19): Full E2E booking -> AI -> fallback -> review."""
+    """TC-15, TC-35, TC-36, TC-37 (ST, REQ-09, REQ-19): Full E2E booking -> AI -> review."""
     app.worker.swap_provider(LogisticRegressionModel(seed=42))
     server, base = _start_test_server(app)
     try:
@@ -129,7 +131,7 @@ def test_tc31_response_time_target(app: BahmniApplication) -> None:
 
 
 def test_tc32_concurrent_requests_no_duplicate_idempotency(app: BahmniApplication) -> None:
-    """TC-32 (NF, REQ-17): 12 concurrent assessments for distinct bookings succeed without errors."""
+    """TC-32 (NF, REQ-17): 12 concurrent assessments for distinct bookings succeed."""
     app.worker.swap_provider(LogisticRegressionModel(seed=42))
     appt_ids = [
         app.booking_service.create_appointment(
@@ -175,9 +177,7 @@ def test_tc34_access_control_enforced(app: BahmniApplication) -> None:
         assert code == 403
         assert "denied" in str(data["error"]).lower()
 
-        code2, data2 = _http_json(
-            f"{base}/api/monitoring", headers={"X-Bahmni-Role": "admin"}
-        )
+        code2, data2 = _http_json(f"{base}/api/monitoring", headers={"X-Bahmni-Role": "admin"})
         assert code2 == 200
         assert "total_predictions" in data2
 
