@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from bahmni_assistant.config import PolicyConfig
@@ -127,7 +128,23 @@ def validate_booking_request(raw: dict[str, Any]) -> dict[str, Any]:
     patient_id = _require_str(raw, "patient_id", max_length=64)
     service_id = _require_str(raw, "service_id", max_length=64)
     appointment_date = _require_str(raw, "appointment_date", max_length=32)
+    try:
+        datetime.strptime(appointment_date, "%Y-%m-%d")
+    except ValueError as exc:
+        raise ValidationError(
+            "appointment_date",
+            "Field 'appointment_date' must use YYYY-MM-DD format.",
+            "INVALID_FORMAT",
+        ) from exc
     start_time = _require_str(raw, "start_time", max_length=16)
+    try:
+        datetime.strptime(start_time, "%H:%M")
+    except ValueError as exc:
+        raise ValidationError(
+            "start_time",
+            "Field 'start_time' must use HH:MM 24-hour format.",
+            "INVALID_FORMAT",
+        ) from exc
     location_id = _require_str(raw, "location_id", max_length=64)
     provider_id = sanitize_text(str(raw.get("provider_id", "")), "provider_id", 64) or None
     service_type = sanitize_text(
