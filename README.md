@@ -29,15 +29,14 @@ This prototype implements the Assignment 1 & Assignment 2 design as a faithful, 
 │   └── policy_v1.yaml           # Deterministic SafetyPolicy thresholds & rules
 ├── data/
 │   └── synthetic_appointments.py # Fixed-seed Bahmni-shaped dataset generator (common + rare cases)
+├── design/
+│   ├── Bahmni_Attendance_Risk_Prototype.html # Standalone clickable Assignment 2 UI prototype
+│   └── DESIGN_VERIFICATION.md   # Assignment 1/2/3 consistency verification summary
 ├── eval/
 │   └── run_evaluation.py        # Reproducible Baseline vs. LR vs. GBT evaluation script
-├── report_artifacts/            # Collected real test, lint, coverage, eval, and UI evidence
-│   ├── screenshots/
-│   ├── logs/
-│   ├── reports/
-│   └── MANIFEST.md
 ├── scripts/
 │   ├── run_all_checks.sh        # Runs ruff, pytest + coverage, and evaluation
+│   ├── run_live_operation.py    # Executes one complete end-to-end operation trace
 │   └── capture_screenshots.py   # Captures real UI & terminal screenshots
 ├── src/bahmni_assistant/
 │   ├── adapters/                # FeatureAdapter, PredictionService, Rules, LR, GBT, ExternalHTTP
@@ -48,6 +47,7 @@ This prototype implements the Assignment 1 & Assignment 2 design as a faithful, 
 │   └── web/                     # Local HTTP server & Assignment 2 UI screens
 ├── tests/                       # unit, integration, failure_injection, ai_specific, system (TC-01..TC-39)
 ├── .env.example                 # Environment variable template (no committed secrets)
+├── .gitignore                   # Excludes local artifacts, .env, .venv, PDFs, and assignment docs
 ├── pyproject.toml               # Ruff, pytest, and coverage configuration
 └── requirements.txt             # Exact pinned dependencies
 ```
