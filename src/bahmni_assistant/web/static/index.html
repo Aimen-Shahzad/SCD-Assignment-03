@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bahmni Smart Appointment Attendance Assistant</title>
+  <style>
+    :root {
+      --primary: #00796B;
+      --primary-dark: #004D40;
+      --navy: #153448;
+      --bg: #F5F7FA;
+      --surface: #FFFFFF;
+      --ai: #6A4FD6;
+      --ai-tint: #EFEBFF;
+      --success: #227347;
+      --warning: #9A5A00;
+      --danger: #B42318;
+      --border: #D8E0E8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      font-size: 15px;
+    }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 260px;
+      background: var(--navy);
+      color: #fff;
+      padding: 20px 16px;
+      flex-shrink: 0;
+    }
+    .brand { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .brand-sub { font-size: 12px; color: #B8C7D4; margin-bottom: 18px; }
+    .nav-group { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #8AA2B5; margin: 16px 0 6px; }
+    .nav-btn {
+      display: block; width: 100%; text-align: left; border: none; background: transparent;
+      color: #E3ECF2; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.08); }
+    .nav-btn.active { background: var(--primary); color: #fff; font-weight: 600; }
+    .nav-btn.ai-nav.active { background: var(--ai); }
+    .main { flex: 1; padding: 24px; max-width: 1200px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 18px; margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .badge-teal { background: #E0F2F1; color: var(--primary-dark); }
+    .badge-ai { background: var(--ai-tint); color: var(--ai); border: 1px solid #C8BAFF; }
+    .badge-warn { background: #FEF3C7; color: var(--warning); }
+    .badge-danger { background: #FEE4E2; color: var(--danger); }
+    .badge-ok { background: #DCFCE7; color: var(--success); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 18px; margin-bottom: 18px;
+    }
+    .card-ai { background: var(--ai-tint); border: 1px solid #C8BAFF; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    h1, h2, h3 { margin-top: 0; color: var(--navy); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: #4A6073; font-weight: 600; }
+    .btn {
+      min-height: 40px; padding: 8px 14px; border-radius: 8px; border: none;
+      cursor: pointer; font-weight: 600; font-size: 14px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-ai { background: var(--ai); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost { background: #EDF2F7; color: var(--navy); }
+    input, select, textarea {
+      width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 14px; margin-top: 4px; margin-bottom: 12px;
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .stat-val { font-size: 28px; font-weight: 700; margin: 4px 0; }
+    @media (max-width: 760px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .main { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">Bahmni Scheduling</div>
+      <div class="brand-sub">Smart Attendance Assistant (Prototype)</div>
+      <div class="nav-group">Existing Bahmni Screens</div>
+      <button class="nav-btn active" onclick="showScreen('summary', this)">Appointment Summary</button>
+      <button class="nav-btn" onclick="showScreen('list', this)">Appointment List</button>
+      <button class="nav-btn" onclick="showScreen('new', this)">New Appointment</button>
+      <button class="nav-btn" onclick="showScreen('calendar', this)">Appointment Calendar</button>
+      <button class="nav-btn" onclick="showScreen('status', this)">Appointment Status</button>
+      <div class="nav-group">Proposed AI Screens</div>
+      <button class="nav-btn ai-nav" onclick="showScreen('queue', this)">Attendance Risk Queue</button>
+      <button class="nav-btn ai-nav" onclick="showScreen('processing', this)">Risk Processing</button>
+      <button class="nav-btn ai-nav" onclick="showScreen('detail', this)">Risk Detail</button>
+      <button class="nav-btn ai-nav" onclick="showScreen('review', this)">Human Review</button>
+      <button class="nav-btn ai-nav" onclick="showScreen('unavailable', this)">AI Unavailable</button>
+      <button class="nav-btn ai-nav" onclick="showScreen('insufficient', this)">Insufficient Data</button>
+      <button class="nav-btn ai-nav" onclick="showScreen('feedback', this)">Feedback</button>
+      <button class="nav-btn ai-nav" onclick="showScreen('monitoring', this)">Model Monitoring</button>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <span class="badge badge-teal">Authoritative Booking: Bahmni Core</span>
+          <span class="badge badge-ai" id="hdr-provider">AI Provider: loading...</span>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <label style="font-size:13px; margin:0;">Active Role:
+            <select id="roleSelect" style="width:auto; margin:0 0 0 6px; min-height:34px;" onchange="refreshAll()">
+              <option value="scheduler">scheduler</option>
+              <option value="supervisor">supervisor</option>
+              <option value="admin">admin</option>
+              <option value="model_engineer">model_engineer</option>
+              <option value="readonly">readonly</option>
+            </select>
+          </label>
+          <select id="providerSelect" style="width:auto; margin:0; min-height:34px;" onchange="swapProvider()">
+            <option value="logistic_regression">logistic_regression</option>
+            <option value="gradient_boosted_tree">gradient_boosted_tree</option>
+            <option value="rules_only">rules_only</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Existing 1: Appointment Summary -->
+      <section id="screen-summary" class="screen active">
+        <h1>Appointment Summary</h1>
+        <div class="grid-3" id="summary-cards"></div>
+        <div class="card">
+          <h3>Boundary Guarantee</h3>
+          <p>Existing Bahmni scheduling commits and manages appointments independently. Advisory attendance predictions never block, cancel, or alter booking capacity.</p>
+        </div>
+      </section>
+
+      <!-- Existing 2: Appointment List -->
+      <section id="screen-list" class="screen">
+        <h1>Appointment List</h1>
+        <div class="card">
+          <button class="btn btn-primary" onclick="showScreenById('new')">Add New Appointment</button>
+          <table id="appt-table" style="margin-top:14px;"></table>
+        </div>
+      </section>
+
+      <!-- Existing 3: New Appointment -->
+      <section id="screen-new" class="screen">
+        <h1>New Appointment</h1>
+        <div class="card">
+          <div class="grid-2">
+            <div><label>Patient <select id="new-patient"></select></label></div>
+            <div><label>Service <select id="new-service"></select></label></div>
+            <div><label>Location <select id="new-location"></select></label></div>
+            <div><label>Appointment Date <input id="new-date" type="date" value="2026-12-20" /></label></div>
+            <div><label>Start Time <input id="new-time" type="time" value="10:30" /></label></div>
+            <div><label>Prior Visits <input id="new-prior" type="number" value="4" min="0" /></label></div>
+            <div><label>Prior No-Shows <input id="new-noshows" type="number" value="1" min="0" /></label></div>
+            <div><label>SMS Opt-In <select id="new-sms"><option value="true">Yes</option><option value="false">No</option></select></label></div>
+          </div>
+          <button class="btn btn-primary" onclick="createAppointment()">Save Appointment (Authoritative)</button>
+          <div id="new-msg" style="margin-top:10px;"></div>
+        </div>
+      </section>
+
+      <!-- Existing 4: Appointment Calendar -->
+      <section id="screen-calendar" class="screen">
+        <h1>Appointment Calendar</h1>
+        <div class="card" id="calendar-list"></div>
+      </section>
+
+      <!-- Existing 5: Appointment Status -->
+      <section id="screen-status" class="screen">
+        <h1>Appointment Status</h1>
+        <div class="card">
+          <p>Booking status updates stay strictly within authoritative Bahmni rules.</p>
+          <div id="status-controls"></div>
+        </div>
+      </section>
+
+      <!-- Proposed 1: Attendance Risk Queue -->
+      <section id="screen-queue" class="screen">
+        <h1>Attendance Risk Queue</h1>
+        <div class="card">
+          <table id="queue-table"></table>
+        </div>
+      </section>
+
+      <!-- Proposed 2: Risk Processing -->
+      <section id="screen-processing" class="screen">
+        <h1>Risk Processing</h1>
+        <div class="card">
+          <label>Confirmed Appointment <select id="proc-appt"></select></label>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-ai" onclick="runAssessment('normal')">Run AI Assessment</button>
+            <button class="btn btn-danger" onclick="runAssessment('outage')">Simulate Service Failure</button>
+            <button class="btn btn-ghost" onclick="runAssessment('missing_data')">Simulate Missing Data</button>
+          </div>
+          <p id="proc-status" style="margin-top:12px;"></p>
+        </div>
+      </section>
+
+      <!-- Proposed 3: Risk Detail (Desktop + Responsive Mobile) -->
+      <section id="screen-detail" class="screen">
+        <h1>Risk Detail</h1>
+        <div id="detail-view" class="grid-2"></div>
+      </section>
+
+      <!-- Proposed 4: Human Review -->
+      <section id="screen-review" class="screen">
+        <h1>Human Review</h1>
+        <div class="card">
+          <p>Staff approval is mandatory before individualized outreach. Rejected outputs are never applied.</p>
+          <label>Prediction ID <input id="rev-pred-id" placeholder="Select from Risk Detail or Queue" /></label>
+          <label>Corrected Action (if editing)
+            <select id="rev-action">
+              <option value="SMS_REMINDER">SMS_REMINDER</option>
+              <option value="STAFF_OUTREACH_REVIEW">STAFF_OUTREACH_REVIEW</option>
+              <option value="NORMAL_HANDLING">NORMAL_HANDLING</option>
+            </select>
+          </label>
+          <label>Required Rationale <input id="rev-rationale" value="Verified patient outreach preference" /></label>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="submitReview('ACCEPT')">Accept</button>
+            <button class="btn btn-ai" onclick="submitReview('EDIT')">Edit</button>
+            <button class="btn btn-danger" onclick="submitReview('REJECT')">Reject</button>
+            <button class="btn btn-ghost" onclick="regenerateSelected()">Regenerate</button>
+          </div>
+          <div id="rev-msg" style="margin-top:12px;"></div>
+        </div>
+      </section>
+
+      <!-- Proposed 5: AI Unavailable -->
+      <section id="screen-unavailable" class="screen">
+        <h1>AI Unavailable</h1>
+        <div class="card" style="border-color: var(--danger);">
+          <span class="badge badge-danger">AI Service Offline — Standard Method Active</span>
+          <h3 style="margin-top:10px;">Rules-Only Fallback Preserved</h3>
+          <p id="unavail-detail">The predictive model was unavailable or timed out. The deterministic rules baseline was used and the confirmed appointment remains unaffected.</p>
+          <button class="btn btn-primary" onclick="showScreenById('list')">Continue Standard Workflow</button>
+        </div>
+      </section>
+
+      <!-- Proposed 6: Insufficient Data -->
+      <section id="screen-insufficient" class="screen">
+        <h1>Insufficient Data</h1>
+        <div class="card" style="border-color: var(--warning);">
+          <span class="badge badge-warn">Abstention — Insufficient or Stale Data</span>
+          <h3 style="margin-top:10px;">No AI Probability Generated</h3>
+          <p id="insuff-detail">Missing prior visit history or stale features triggered safe abstention. Continue with standard scheduling rules.</p>
+          <button class="btn btn-primary" onclick="showScreenById('list')">Continue Without Prediction</button>
+        </div>
+      </section>
+
+      <!-- Proposed 7: Feedback -->
+      <section id="screen-feedback" class="screen">
+        <h1>Feedback & Outreach Audit</h1>
+        <div class="card">
+          <h3>Recorded Review Decisions</h3>
+          <table id="feedback-table"></table>
+          <h3 style="margin-top:18px;">Approved Outreach Actions</h3>
+          <table id="outreach-table"></table>
+        </div>
+      </section>
+
+      <!-- Proposed 8: Model Monitoring (Restricted) -->
+      <section id="screen-monitoring" class="screen">
+        <h1>Model Monitoring (Restricted)</h1>
+        <div class="card" id="monitoring-box">Loading monitoring state...</div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let appState = null;
+    let selectedPrediction = null;
+
+    function showScreen(id, btn) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + id).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (id === 'monitoring') loadMonitoring();
+    }
+
+    function showScreenById(id) {
+      const btn = Array.from(document.querySelectorAll('.nav-btn')).find(b =>
+        b.getAttribute('onclick').includes("'" + id + "'")
+      );
+      showScreen(id, btn);
+    }
+
+    async function refreshAll() {
+      const resp = await fetch('/api/state');
+      appState = await resp.json();
+      document.getElementById('hdr-provider').textContent =
+        `AI Provider: ${appState.provider} (${appState.model_version})`;
+      document.getElementById('providerSelect').value = appState.provider;
+
+      // Summary
+      const total = appState.appointments.length;
+      const scored = appState.appointments.filter(a => a.prediction).length;
+      const pending = appState.appointments.filter(a => a.prediction && a.prediction.review_status === 'PENDING_REVIEW').length;
+      document.getElementById('summary-cards').innerHTML = `
+        <div class="card"><div>Total Confirmed Bookings</div><div class="stat-val">${total}</div><span class="badge badge-teal">Authoritative</span></div>
+        <div class="card"><div>Scored Appointments</div><div class="stat-val">${scored}</div><span class="badge badge-ai">Advisory Only</span></div>
+        <div class="card"><div>Pending Human Review</div><div class="stat-val">${pending}</div><span class="badge badge-warn">Staff Gate</span></div>
+      `;
+
+      // New appointment dropdowns
+      document.getElementById('new-patient').innerHTML = appState.patients
+        .map(p => `<option value="${p.patient_id}">${p.full_name} (${p.patient_id})</option>`).join('');
+      document.getElementById('new-service').innerHTML = appState.services
+        .map(s => `<option value="${s.service_id}">${s.name}</option>`).join('');
+      document.getElementById('new-location').innerHTML = appState.locations
+        .map(l => `<option value="${l.location_id}">${l.location_name}</option>`).join('');
+      document.getElementById('proc-appt').innerHTML = appState.appointments
+        .map(a => `<option value="${a.appointment_id}">${a.appointment_id} - ${a.service_name} (${a.appointment_date})</option>`).join('');
+
+      // Appointment List
+      document.getElementById('appt-table').innerHTML =
+        `<tr><th>ID</th><th>Patient</th><th>Service</th><th>Date/Time</th><th>Status</th><th>Advisory</th></tr>` +
+        appState.appointments.map(a => `
+          <tr>
+            <td>${a.appointment_id}</td>
+            <td>${a.patient_name}</td>
+            <td>${a.service_name}</td>
+            <td>${a.appointment_date} ${a.start_time}</td>
+            <td><span class="badge badge-teal">${a.status}</span></td>
+            <td>${a.prediction
+              ? `<span class="badge ${a.prediction.is_ai_generated ? 'badge-ai' : 'badge-teal'}">${a.prediction.source_label}: ${(a.prediction.risk_probability*100).toFixed(1)}%</span>`
+              : 'Not scored'}</td>
+          </tr>`).join('');
+
+      // Calendar & Status
+      document.getElementById('calendar-list').innerHTML = appState.appointments
+        .map(a => `<p><strong>${a.appointment_date} ${a.start_time}-${a.end_time}</strong> | ${a.service_name} | ${a.location_name} | Status: ${a.status}</p>`).join('');
+      document.getElementById('status-controls').innerHTML = appState.appointments
+        .map(a => `<div style="margin-bottom:8px;">
+          <strong>${a.appointment_id}</strong> (${a.status})
+          <button class="btn btn-ghost" onclick="setStatus('${a.appointment_id}','CheckedIn')">Check In</button>
+          <button class="btn btn-ghost" onclick="setStatus('${a.appointment_id}','Completed')">Complete</button>
+        </div>`).join('');
+
+      // Queue
+      document.getElementById('queue-table').innerHTML =
+        `<tr><th>Appointment</th><th>Ref</th><th>Service</th><th>Source Label</th><th>Risk / Confidence</th><th>Review Status</th><th>Action</th></tr>` +
+        appState.appointments.map(a => {
+          const p = a.prediction;
+          return `<tr>
+            <td>${a.appointment_id}</td>
+            <td>${a.pseudonymous_ref}</td>
+            <td>${a.service_name}</td>
+            <td>${p ? `<span class="badge ${p.is_ai_generated ? 'badge-ai' : 'badge-teal'}">${p.source_label}</span>` : '-'}</td>
+            <td>${p ? `${(p.risk_probability*100).toFixed(1)}% (conf ${(p.confidence*100).toFixed(0)}%)` : '-'}</td>
+            <td>${p ? p.review_status : 'UNSCORED'}</td>
+            <td>
+              <button class="btn btn-ai" onclick="assessAndOpen('${a.appointment_id}')">${p ? 'Inspect' : 'Assess'}</button>
+            </td>
+          </tr>`;
+        }).join('');
+
+      // Feedback & Outreach
+      document.getElementById('feedback-table').innerHTML =
+        `<tr><th>Review ID</th><th>Prediction</th><th>Reviewer</th><th>Decision</th><th>Action</th><th>Rationale</th></tr>` +
+        appState.reviews.map(r => `<tr><td>${r.review_id}</td><td>${r.prediction_ref}</td><td>${r.reviewer_ref}</td><td>${r.decision}</td><td>${r.corrected_action}</td><td>${r.rationale}</td></tr>`).join('');
+      document.getElementById('outreach-table').innerHTML =
+        `<tr><th>Action ID</th><th>Appointment</th><th>Channel</th><th>Type</th><th>Outcome</th></tr>` +
+        appState.outreach_actions.map(o => `<tr><td>${o.action_id}</td><td>${o.appointment_ref}</td><td>${o.channel}</td><td>${o.action_type}</td><td>${o.outcome}</td></tr>`).join('');
+    }
+
+    async function createAppointment() {
+      const payload = {
+        patient_id: document.getElementById('new-patient').value,
+        service_id: document.getElementById('new-service').value,
+        location_id: document.getElementById('new-location').value,
+        appointment_date: document.getElementById('new-date').value,
+        start_time: document.getElementById('new-time').value,
+        prior_appointments: Number(document.getElementById('new-prior').value),
+        prior_no_shows: Number(document.getElementById('new-noshows').value),
+        sms_opt_in: document.getElementById('new-sms').value === 'true'
+      };
+      const resp = await fetch('/api/appointments', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+      });
+      const data = await resp.json();
+      document.getElementById('new-msg').innerHTML = resp.ok
+        ? `<span class="badge badge-ok">Confirmed: ${data.appointment_id} (${data.status})</span>`
+        : `<span class="badge badge-danger">${data.error}</span>`;
+      await refreshAll();
+    }
+
+    async function setStatus(apptId, status) {
+      await fetch('/api/appointments/status', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({appointment_id: apptId, status})
+      });
+      await refreshAll();
+    }
+
+    async function assessAndOpen(apptId) {
+      const existing = appState.appointments.find(a => a.appointment_id === apptId);
+      if (existing && existing.prediction) {
+        renderDetail(existing.prediction, ['Booking remains confirmed', 'Authoritative status: ' + existing.status]);
+        showScreenById('detail');
+        return;
+      }
+      await runAssessmentFor(apptId, 'normal', false);
+    }
+
+    async function runAssessment(mode) {
+      const apptId = document.getElementById('proc-appt').value;
+      await runAssessmentFor(apptId, mode, true);
+    }
+
+    async function runAssessmentFor(apptId, mode, force) {
+      document.getElementById('proc-status').textContent = 'Running post-booking assessment...';
+      const resp = await fetch('/api/assess', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({appointment_id: apptId, simulate: mode, force_reassess: force})
+      });
+      const data = await resp.json();
+      await refreshAll();
+      if (data.review_status === 'FALLBACK') {
+        document.getElementById('unavail-detail').textContent =
+          `Fallback applied for ${data.appointment_ref}: ${data.explanation}. Rules score: ${(data.risk_probability*100).toFixed(1)}%.`;
+        showScreenById('unavailable');
+        return;
+      }
+      if (data.review_status === 'ABSTAINED') {
+        document.getElementById('insuff-detail').textContent =
+          `Abstained on ${data.appointment_ref}: ${data.explanation}.`;
+        showScreenById('insufficient');
+        return;
+      }
+      renderDetail(data, data.deterministic_checks || []);
+      showScreenById('detail');
+    }
+
+    function renderDetail(pred, checks) {
+      selectedPrediction = pred;
+      document.getElementById('rev-pred-id').value = pred.prediction_id;
+      const aiClass = pred.is_ai_generated ? 'card-ai' : 'card';
+      const badgeClass = pred.is_ai_generated ? 'badge-ai' : 'badge-teal';
+      document.getElementById('detail-view').innerHTML = `
+        <div class="card ${aiClass}">
+          <span class="badge ${badgeClass}">${pred.source_label}</span>
+          <h2 style="margin-top:10px;">No-Show Risk: ${(pred.risk_probability * 100).toFixed(1)}% (${pred.risk_tier.toUpperCase()})</h2>
+          <p><strong>Statistical Confidence:</strong> ${(pred.confidence * 100).toFixed(1)}% &mdash; ${pred.uncertainty_label}</p>
+          <p><strong>Model Version:</strong> ${pred.model_version || pred.model_version_ref}</p>
+          <p><strong>Suggested Action:</strong> ${pred.recommended_action} (${pred.review_status})</p>
+          <p><strong>Explanation:</strong> ${pred.explanation}</p>
+          <button class="btn btn-ai" onclick="showScreenById('review')">Review Recommendation</button>
+        </div>
+        <div class="card">
+          <span class="badge badge-teal">Deterministic Rules & Booking Facts</span>
+          <h3 style="margin-top:10px;">Appointment: ${pred.appointment_ref}</h3>
+          <ul>${checks.map(c => `<li>${c}</li>`).join('')}</ul>
+        </div>
+      `;
+    }
+
+    async function submitReview(decision) {
+      const role = document.getElementById('roleSelect').value;
+      const predId = document.getElementById('rev-pred-id').value;
+      const resp = await fetch('/api/review', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-Bahmni-Role': role},
+        body: JSON.stringify({
+          prediction_id: predId,
+          reviewer_id: 'UI-' + role.toUpperCase(),
+          decision,
+          corrected_action: document.getElementById('rev-action').value,
+          rationale: document.getElementById('rev-rationale').value
+        })
+      });
+      const data = await resp.json();
+      document.getElementById('rev-msg').innerHTML = resp.ok
+        ? `<span class="badge badge-ok">Saved ${data.review_id}: ${data.decision} -> ${data.corrected_action}</span>`
+        : `<span class="badge badge-danger">${data.error}</span>`;
+      await refreshAll();
+    }
+
+    async function regenerateSelected() {
+      if (!selectedPrediction) return;
+      await runAssessmentFor(selectedPrediction.appointment_ref, 'normal', true);
+    }
+
+    async function swapProvider() {
+      const provider = document.getElementById('providerSelect').value;
+      await fetch('/api/config/provider', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({provider})
+      });
+      await refreshAll();
+    }
+
+    async function loadMonitoring() {
+      const role = document.getElementById('roleSelect').value;
+      const resp = await fetch('/api/monitoring?role=' + encodeURIComponent(role), {
+        headers: {'X-Bahmni-Role': role}
+      });
+      const data = await resp.json();
+      const box = document.getElementById('monitoring-box');
+      if (!resp.ok) {
+        box.innerHTML = `<span class="badge badge-danger">Access Denied (403)</span><p>${data.error}</p>`;
+        return;
+      }
+      box.innerHTML = `
+        <span class="badge badge-ok">Authorized Role: ${role}</span>
+        <div class="grid-3" style="margin-top:12px;">
+          <div class="card"><div>Predictions</div><div class="stat-val">${data.total_predictions}</div></div>
+          <div class="card"><div>P95 Latency (ms)</div><div class="stat-val">${data.p95_latency_ms}</div></div>
+          <div class="card"><div>Fallbacks / Abstains</div><div class="stat-val">${data.fallback_count} / ${data.abstain_count}</div></div>
+        </div>
+        <h3>Recent PII-Free AIInferenceLog Entries</h3>
+        <table><tr><th>Request</th><th>Model</th><th>Outcome</th><th>Confidence</th><th>Latency ms</th></tr>
+        ${data.recent_logs.map(l => `<tr><td>${l.request_id}</td><td>${l.model_version}</td><td>${l.outcome}</td><td>${l.confidence ?? '-'}</td><td>${l.latency_ms}</td></tr>`).join('')}
+        </table>
+      `;
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>
