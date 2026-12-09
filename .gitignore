@@ -12,3 +12,6 @@ htmlcov/
 *.sqlite3
 .env
 scratch/
+report_artifacts/
+*.pdf
+SCD_Assignment_*.docx
