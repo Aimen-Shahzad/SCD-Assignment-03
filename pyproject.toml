@@ -1,0 +1,27 @@
+[project]
+name = "bahmni-attendance-assistant"
+version = "0.1.0"
+description = "Bahmni Smart Appointment Attendance Assistant prototype for CSE325 Assignment 03"
+requires-python = ">=3.9"
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+src = ["src", "tests", "eval", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP"]
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-v --strict-markers"
+
+[tool.coverage.run]
+source = ["src/bahmni_assistant"]
+omit = ["*/__init__.py"]
+
+[tool.coverage.report]
+show_missing = true
+precision = 2

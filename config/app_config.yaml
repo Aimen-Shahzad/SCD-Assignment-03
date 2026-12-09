@@ -1,0 +1,25 @@
+app:
+  name: "Bahmni Smart Appointment Attendance Assistant"
+  environment: "prototype"
+  ai_enabled: true
+  database_path: "data/bahmni_assistant.db"
+  audit_log_path: "logs/ai_inference.jsonl"
+
+ai:
+  # Swappable providers: rules_only | logistic_regression | gradient_boosted_tree | external_http
+  provider: "logistic_regression"
+  model_artifact_dir: "models"
+  timeout_seconds: 0.5
+  target_latency_ms: 500
+  random_seed: 42
+  circuit_breaker:
+    failure_threshold: 3
+    reset_timeout_seconds: 30
+  external_http:
+    # Read API key and endpoint from environment variables only
+    api_key_env: "BAHMNI_EXTERNAL_API_KEY"
+    endpoint_env: "BAHMNI_EXTERNAL_ENDPOINT"
+    require_pii_strip: true
+
+policy:
+  active_policy_file: "config/policy_v1.yaml"

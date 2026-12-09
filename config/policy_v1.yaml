@@ -1,0 +1,23 @@
+policy_id: "policy_v1.0.0"
+effective_at: "2026-12-09T00:00:00Z"
+confidence_threshold: 0.75
+# Boundary rule for TC-29: confidence >= threshold is auto-eligible; < threshold requires human review
+confidence_boundary_rule: "gte_accept_lt_review"
+risk_thresholds:
+  low_max: 0.35
+  medium_max: 0.65
+  high_min: 0.65
+approval_rules:
+  require_review_for_high_risk: true
+  require_review_below_confidence: true
+  allow_auto_cancel: false
+  allow_auto_overbook: false
+  allow_booking_mutation: false
+  min_historical_visits_for_ai: 1
+  max_feature_age_hours: 72
+allowed_recommendations:
+  - "NORMAL_HANDLING"
+  - "SMS_REMINDER"
+  - "STAFF_OUTREACH_REVIEW"
+  - "RULES_FALLBACK"
+  - "ABSTAIN_INSUFFICIENT_DATA"
