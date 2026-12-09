@@ -1,0 +1,163 @@
+[
+  {
+    "module": "src/bahmni_assistant/adapters/ai_provider.py",
+    "loc": 27,
+    "classes": 2,
+    "functions": 2,
+    "fan_out_packages": [
+      "domain"
+    ]
+  },
+  {
+    "module": "src/bahmni_assistant/adapters/external_provider.py",
+    "loc": 146,
+    "classes": 2,
+    "functions": 4,
+    "fan_out_packages": [
+      "adapters",
+      "config",
+      "domain"
+    ]
+  },
+  {
+    "module": "src/bahmni_assistant/adapters/feature_adapter.py",
+    "loc": 51,
+    "classes": 1,
+    "functions": 1,
+    "fan_out_packages": [
+      "config",
+      "domain"
+    ]
+  },
+  {
+    "module": "src/bahmni_assistant/adapters/ml_models.py",
+    "loc": 219,
+    "classes": 4,
+    "functions": 10,
+    "fan_out_packages": [
+      "adapters",
+      "config",
+      "domain"
+    ]
+  },
+  {
+    "module": "src/bahmni_assistant/adapters/rules_baseline.py",
+    "loc": 71,
+    "classes": 1,
+    "functions": 1,
+    "fan_out_packages": [
+      "adapters",
+      "domain"
+    ]
+  },
+  {
+    "module": "src/bahmni_assistant/config.py",
+    "loc": 172,
+    "classes": 2,
+    "functions": 5,
+    "fan_out_packages": []
+  },
+  {
+    "module": "src/bahmni_assistant/domain/entities.py",
+    "loc": 251,
+    "classes": 17,
+    "functions": 2,
+    "fan_out_packages": []
+  },
+  {
+    "module": "src/bahmni_assistant/domain/validation.py",
+    "loc": 278,
+    "classes": 2,
+    "functions": 8,
+    "fan_out_packages": [
+      "config",
+      "domain"
+    ]
+  },
+  {
+    "module": "src/bahmni_assistant/policy/safety_policy.py",
+    "loc": 137,
+    "classes": 2,
+    "functions": 5,
+    "fan_out_packages": [
+      "config",
+      "domain"
+    ]
+  },
+  {
+    "module": "src/bahmni_assistant/services/booking_service.py",
+    "loc": 72,
+    "classes": 1,
+    "functions": 3,
+    "fan_out_packages": [
+      "domain",
+      "storage"
+    ]
+  },
+  {
+    "module": "src/bahmni_assistant/services/monitoring_service.py",
+    "loc": 75,
+    "classes": 1,
+    "functions": 2,
+    "fan_out_packages": [
+      "services",
+      "storage"
+    ]
+  },
+  {
+    "module": "src/bahmni_assistant/services/review_service.py",
+    "loc": 131,
+    "classes": 2,
+    "functions": 3,
+    "fan_out_packages": [
+      "domain",
+      "storage"
+    ]
+  },
+  {
+    "module": "src/bahmni_assistant/services/worker.py",
+    "loc": 389,
+    "classes": 3,
+    "functions": 14,
+    "fan_out_packages": [
+      "adapters",
+      "config",
+      "domain",
+      "policy",
+      "storage"
+    ]
+  },
+  {
+    "module": "src/bahmni_assistant/storage/audit_logger.py",
+    "loc": 75,
+    "classes": 2,
+    "functions": 2,
+    "fan_out_packages": [
+      "config",
+      "domain",
+      "storage"
+    ]
+  },
+  {
+    "module": "src/bahmni_assistant/storage/repository.py",
+    "loc": 563,
+    "classes": 1,
+    "functions": 29,
+    "fan_out_packages": [
+      "domain"
+    ]
+  },
+  {
+    "module": "src/bahmni_assistant/web/app.py",
+    "loc": 352,
+    "classes": 3,
+    "functions": 10,
+    "fan_out_packages": [
+      "adapters",
+      "config",
+      "domain",
+      "services",
+      "storage"
+    ]
+  }
+]

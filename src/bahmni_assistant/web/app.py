@@ -81,6 +81,7 @@ class BahmniApplication:
                     "prediction": (
                         {
                             "prediction_id": pred.prediction_id,
+                            "appointment_ref": pred.appointment_ref,
                             "risk_probability": pred.risk_probability,
                             "confidence": pred.confidence,
                             "risk_tier": pred.risk_tier,

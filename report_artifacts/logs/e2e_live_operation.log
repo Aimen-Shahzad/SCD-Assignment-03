@@ -1,0 +1,63 @@
+STEP 1: Authoritative Booking (BookingService.create_appointment)
+{
+  "appointment_id": "APT-F51B7DE5",
+  "status": "Scheduled"
+}
+
+STEP 2: Post-Booking Asynchronous Risk Scoring (FeatureAdapter -> AI -> SafetyPolicy)
+{
+  "request_id": "REQ-7BC177EB",
+  "prediction_id": "PRED-4F764A1208",
+  "model_version": "logreg-v1.0.0",
+  "policy_version": "policy_v1.0.0",
+  "source_label": "AI Advisory",
+  "risk_probability": 0.5519,
+  "confidence": 0.6415,
+  "risk_tier": "medium",
+  "recommended_action": "STAFF_OUTREACH_REVIEW",
+  "review_status": "PENDING_REVIEW",
+  "explanation": "High prior miss rate (3/6); Extended booking lead time (19 days); Patient not opted into SMS reminders",
+  "deterministic_checks": [
+    "Booking remains confirmed (auto-cancel prohibited: True)",
+    "Prior visits: 6 (no-shows: 3)",
+    "Lead time: 19 days",
+    "Patient opted out of SMS"
+  ]
+}
+
+STEP 3: Authorized Human Review (ReviewService.submit_decision)
+{
+  "review_id": "REV-7D9E4CEB67",
+  "decision": "ACCEPT",
+  "corrected_action": "STAFF_OUTREACH_REVIEW",
+  "outreach_action_id": "ACT-390EED47D1",
+  "outreach_outcome": "APPROVED_FOR_OUTREACH"
+}
+
+STEP 4: Restricted Monitoring Snapshot (admin role) & PII-Free Audit Log
+{
+  "total_predictions": 1,
+  "total_logs": 1,
+  "total_reviews": 1,
+  "pending_review_count": 0,
+  "fallback_count": 0,
+  "abstain_count": 0,
+  "override_rate": 0.0,
+  "p50_latency_ms": 1.485,
+  "p95_latency_ms": 1.485,
+  "recent_logs": [
+    {
+      "log_id": "LOG-9BF64C4347",
+      "request_id": "REQ-7BC177EB",
+      "model_version": "logreg-v1.0.0",
+      "outcome": "AI_SCORED",
+      "confidence": 0.6415,
+      "latency_ms": 1.485,
+      "error_code": "",
+      "created_at": "2026-12-09T21:00:12.712913+00:00"
+    }
+  ]
+}
+
+STEP 5: Verify Authoritative Booking Remains Unchanged by AI
+{"appointment_id": "APT-F51B7DE5", "status": "Scheduled"}

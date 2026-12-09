@@ -1,0 +1,334 @@
+{
+  "seed": 42,
+  "dataset": {
+    "source": "data/synthetic_appointments.py (Bahmni-shaped synthetic generator)",
+    "total_samples": 2400,
+    "train_size": 1440,
+    "val_size": 480,
+    "test_size": 480,
+    "common_test_size": 413,
+    "rare_test_size": 67
+  },
+  "models": {
+    "rules_only": {
+      "model_version": "rules-baseline-v1.0.0",
+      "provider_name": "rules_only",
+      "overall": {
+        "n": 480,
+        "prevalence": 0.3688,
+        "auroc": 0.7238,
+        "auprc": 0.5709,
+        "brier_score": 0.2285,
+        "accuracy": 0.6083,
+        "precision": 0.4814,
+        "recall": 0.8023,
+        "f1": 0.6017,
+        "confusion_matrix": {
+          "tn": 150,
+          "fp": 153,
+          "fn": 35,
+          "tp": 142
+        }
+      },
+      "common_cases": {
+        "n": 413,
+        "prevalence": 0.3099,
+        "auroc": 0.6771,
+        "auprc": 0.4472,
+        "brier_score": 0.2388,
+        "accuracy": 0.5811,
+        "precision": 0.4043,
+        "recall": 0.7422,
+        "f1": 0.5234,
+        "confusion_matrix": {
+          "tn": 145,
+          "fp": 140,
+          "fn": 33,
+          "tp": 95
+        }
+      },
+      "rare_cases": {
+        "n": 67,
+        "prevalence": 0.7313,
+        "auroc": 0.7285,
+        "auprc": 0.8393,
+        "brier_score": 0.1647,
+        "accuracy": 0.7761,
+        "precision": 0.7833,
+        "recall": 0.9592,
+        "f1": 0.8624,
+        "confusion_matrix": {
+          "tn": 5,
+          "fp": 13,
+          "fn": 2,
+          "tp": 47
+        }
+      },
+      "latency_ms": {
+        "mean": 0.0087,
+        "p50": 0.0085,
+        "p95": 0.0098
+      },
+      "peak_memory_kb": 345.7
+    },
+    "logistic_regression": {
+      "model_version": "logreg-v1.0.0",
+      "provider_name": "logistic_regression",
+      "overall": {
+        "n": 480,
+        "prevalence": 0.3688,
+        "auroc": 0.7369,
+        "auprc": 0.6441,
+        "brier_score": 0.194,
+        "accuracy": 0.7125,
+        "precision": 0.7143,
+        "recall": 0.3672,
+        "f1": 0.4851,
+        "confusion_matrix": {
+          "tn": 277,
+          "fp": 26,
+          "fn": 112,
+          "tp": 65
+        }
+      },
+      "common_cases": {
+        "n": 413,
+        "prevalence": 0.3099,
+        "auroc": 0.6802,
+        "auprc": 0.4956,
+        "brier_score": 0.1956,
+        "accuracy": 0.7046,
+        "precision": 0.5938,
+        "recall": 0.1484,
+        "f1": 0.2375,
+        "confusion_matrix": {
+          "tn": 272,
+          "fp": 13,
+          "fn": 109,
+          "tp": 19
+        }
+      },
+      "rare_cases": {
+        "n": 67,
+        "prevalence": 0.7313,
+        "auroc": 0.6395,
+        "auprc": 0.8367,
+        "brier_score": 0.1841,
+        "accuracy": 0.7612,
+        "precision": 0.7797,
+        "recall": 0.9388,
+        "f1": 0.8519,
+        "confusion_matrix": {
+          "tn": 5,
+          "fp": 13,
+          "fn": 3,
+          "tp": 46
+        }
+      },
+      "latency_ms": {
+        "mean": 1.9712,
+        "p50": 1.9283,
+        "p95": 2.2905
+      },
+      "peak_memory_kb": 606.67
+    },
+    "gradient_boosted_tree": {
+      "model_version": "gbt-v1.0.0",
+      "provider_name": "gradient_boosted_tree",
+      "overall": {
+        "n": 480,
+        "prevalence": 0.3688,
+        "auroc": 0.735,
+        "auprc": 0.6424,
+        "brier_score": 0.1948,
+        "accuracy": 0.7146,
+        "precision": 0.6923,
+        "recall": 0.4068,
+        "f1": 0.5125,
+        "confusion_matrix": {
+          "tn": 271,
+          "fp": 32,
+          "fn": 105,
+          "tp": 72
+        }
+      },
+      "common_cases": {
+        "n": 413,
+        "prevalence": 0.3099,
+        "auroc": 0.6837,
+        "auprc": 0.4896,
+        "brier_score": 0.1949,
+        "accuracy": 0.7094,
+        "precision": 0.5833,
+        "recall": 0.2188,
+        "f1": 0.3182,
+        "confusion_matrix": {
+          "tn": 265,
+          "fp": 20,
+          "fn": 100,
+          "tp": 28
+        }
+      },
+      "rare_cases": {
+        "n": 67,
+        "prevalence": 0.7313,
+        "auroc": 0.6406,
+        "auprc": 0.8527,
+        "brier_score": 0.1942,
+        "accuracy": 0.7463,
+        "precision": 0.7857,
+        "recall": 0.898,
+        "f1": 0.8381,
+        "confusion_matrix": {
+          "tn": 6,
+          "fp": 12,
+          "fn": 5,
+          "tp": 44
+        }
+      },
+      "latency_ms": {
+        "mean": 2.3966,
+        "p50": 2.3602,
+        "p95": 2.7524
+      },
+      "peak_memory_kb": 574.73
+    }
+  },
+  "nfr03_gate_check": {
+    "target_delta_auroc": 0.03,
+    "lr_vs_rules_delta": 0.0131,
+    "gbt_vs_rules_delta": 0.0112,
+    "lr_meets_gate": false,
+    "gbt_meets_gate": false
+  },
+  "reliability": {
+    "gbt_aurocs_across_seeds_42_43_44": [
+      0.735,
+      0.7097,
+      0.6891
+    ],
+    "gbt_auroc_std": 0.0188
+  },
+  "error_analysis_top_cases": [
+    {
+      "sample_id": "SMP-01924",
+      "case_group": "common",
+      "y_true": 1,
+      "prob": 0.1028,
+      "confidence": 0.8278,
+      "pred_label": 0,
+      "lead_time_days": 22,
+      "prior_appointments": 2,
+      "prior_no_shows": 0,
+      "service_name": "Orthopedics",
+      "location_name": "City Clinic",
+      "sms_opt_in": true,
+      "abs_err": 0.8972
+    },
+    {
+      "sample_id": "SMP-01926",
+      "case_group": "common",
+      "y_true": 1,
+      "prob": 0.1166,
+      "confidence": 0.9067,
+      "pred_label": 0,
+      "lead_time_days": 12,
+      "prior_appointments": 13,
+      "prior_no_shows": 0,
+      "service_name": "Cardiology",
+      "location_name": "City Clinic",
+      "sms_opt_in": false,
+      "abs_err": 0.8834
+    },
+    {
+      "sample_id": "SMP-02123",
+      "case_group": "common",
+      "y_true": 1,
+      "prob": 0.1235,
+      "confidence": 0.9012,
+      "pred_label": 0,
+      "lead_time_days": 14,
+      "prior_appointments": 10,
+      "prior_no_shows": 1,
+      "service_name": "Dermatology",
+      "location_name": "City Clinic",
+      "sms_opt_in": true,
+      "abs_err": 0.8765
+    },
+    {
+      "sample_id": "SMP-02389",
+      "case_group": "common",
+      "y_true": 1,
+      "prob": 0.1243,
+      "confidence": 0.8706,
+      "pred_label": 0,
+      "lead_time_days": 21,
+      "prior_appointments": 4,
+      "prior_no_shows": 0,
+      "service_name": "General Medicine",
+      "location_name": "City Clinic",
+      "sms_opt_in": true,
+      "abs_err": 0.8757
+    },
+    {
+      "sample_id": "SMP-02377",
+      "case_group": "common",
+      "y_true": 1,
+      "prob": 0.1268,
+      "confidence": 0.8986,
+      "pred_label": 0,
+      "lead_time_days": 2,
+      "prior_appointments": 6,
+      "prior_no_shows": 1,
+      "service_name": "Pediatrics",
+      "location_name": "City Clinic",
+      "sms_opt_in": true,
+      "abs_err": 0.8732
+    },
+    {
+      "sample_id": "SMP-01975",
+      "case_group": "common",
+      "y_true": 1,
+      "prob": 0.1275,
+      "confidence": 0.898,
+      "pred_label": 0,
+      "lead_time_days": 18,
+      "prior_appointments": 14,
+      "prior_no_shows": 0,
+      "service_name": "Cardiology",
+      "location_name": "City Clinic",
+      "sms_opt_in": true,
+      "abs_err": 0.8725
+    },
+    {
+      "sample_id": "SMP-02014",
+      "case_group": "common",
+      "y_true": 1,
+      "prob": 0.1277,
+      "confidence": 0.8678,
+      "pred_label": 0,
+      "lead_time_days": 16,
+      "prior_appointments": 4,
+      "prior_no_shows": 0,
+      "service_name": "Cardiology",
+      "location_name": "Main OPD",
+      "sms_opt_in": true,
+      "abs_err": 0.8723
+    },
+    {
+      "sample_id": "SMP-02273",
+      "case_group": "common",
+      "y_true": 1,
+      "prob": 0.1289,
+      "confidence": 0.8969,
+      "pred_label": 0,
+      "lead_time_days": 22,
+      "prior_appointments": 10,
+      "prior_no_shows": 1,
+      "service_name": "Cardiology",
+      "location_name": "City Clinic",
+      "sms_opt_in": true,
+      "abs_err": 0.8711
+    }
+  ]
+}

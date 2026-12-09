@@ -87,8 +87,10 @@
     .stat-val { font-size: 28px; font-weight: 700; margin: 4px 0; }
     @media (max-width: 760px) {
       .layout { flex-direction: column; }
-      .sidebar { width: 100%; }
-      .main { padding: 14px; }
+      .sidebar { width: 100%; padding: 12px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+      .brand, .brand-sub, .nav-group { width: 100%; margin: 4px 0; }
+      .nav-btn { width: auto; padding: 6px 10px; font-size: 12px; margin: 0; }
+      .main { padding: 12px; }
     }
   </style>
 </head>
@@ -533,7 +535,27 @@
       `;
     }
 
-    refreshAll();
+    async function initFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const role = params.get('role');
+      if (role) document.getElementById('roleSelect').value = role;
+      await refreshAll();
+      const apptId = params.get('appt');
+      if (apptId && appState) {
+        const found = appState.appointments.find(a => a.appointment_id === apptId);
+        if (found && found.prediction) {
+          renderDetail(found.prediction, [
+            'Booking remains confirmed (auto-cancel prohibited: True)',
+            'Authoritative status: ' + found.status,
+            'Service: ' + found.service_name + ' @ ' + found.location_name
+          ]);
+        }
+      }
+      const screen = params.get('screen');
+      if (screen) showScreenById(screen);
+    }
+
+    initFromQuery();
   </script>
 </body>
 </html>
