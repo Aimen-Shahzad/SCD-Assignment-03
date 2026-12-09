@@ -122,15 +122,18 @@ class RiskAssessmentWorker:
     def _call_provider_with_timeout(
         self, features: ValidatedFeatures
     ) -> StandardPredictionResult:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-            future = pool.submit(self._provider.predict_risk, features)
-            try:
-                raw_res = future.result(timeout=self._config.timeout_seconds)
-            except concurrent.futures.TimeoutError as exc:
-                raise ProviderError(
-                    "TIMEOUT",
-                    f"AI provider exceeded timeout of {self._config.timeout_seconds}s.",
-                ) from exc
+        pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+        future = pool.submit(self._provider.predict_risk, features)
+        try:
+            raw_res = future.result(timeout=self._config.timeout_seconds)
+        except concurrent.futures.TimeoutError as exc:
+            future.cancel()
+            raise ProviderError(
+                "TIMEOUT",
+                f"AI provider exceeded timeout of {self._config.timeout_seconds}s.",
+            ) from exc
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)
         return validate_prediction_output(raw_res, self._config.policy)
 
     def _run_rules_fallback(
