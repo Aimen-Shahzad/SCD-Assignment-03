@@ -246,92 +246,30 @@ class RiskAssessmentWorker:
             record_idempotency=False,
         )
 
-    def _assess_validated_outcome(
+    def _persist_prediction_and_audit(
         self,
         appointment_id: str,
         event_key: str,
-        outcome_valid: bool,
-        features: ValidatedFeatures | None,
-        abstain_reason: str,
+        request_id: str,
+        res: StandardPredictionResult,
+        decision: PolicyDecision,
+        det_checks: list[str],
+        outcome_status: str,
+        output_summary: str,
+        latency_ms: float,
+        error_code: str,
         record_idempotency: bool,
     ) -> AssessmentRunResult:
-        request_id = f"REQ-{uuid.uuid4().hex[:8].upper()}"
-        t0 = time.perf_counter()
-
-        if not outcome_valid or features is None:
-            abstain_res = StandardPredictionResult(
-                risk_probability=0.0,
-                confidence=0.0,
-                predicted_label=0,
-                risk_tier="unknown",
-                model_version="abstention-policy",
-                latency_ms=round((time.perf_counter() - t0) * 1000.0, 3),
-                quality_status="ABSTAIN_INSUFFICIENT_DATA",
-                provider_name="rules_only",
-                explanation=[abstain_reason],
-                used_fallback=False,
-                fallback_reason=abstain_reason,
-            )
-            decision = self._policy.evaluate(abstain_res)
-            pred = self._policy.build_prediction_record(appointment_id, abstain_res, decision)
-            self._repo.save_prediction(pred)
-            self._audit.log_event(
-                request_id=request_id,
-                event_key=event_key,
-                model_version=abstain_res.model_version,
-                outcome="ABSTAINED",
-                output_summary=abstain_reason,
-                latency_ms=abstain_res.latency_ms,
-                confidence=0.0,
-                prediction_ref=pred.prediction_id,
-                error_code="INSUFFICIENT_OR_STALE_DATA",
-            )
-            return AssessmentRunResult(
-                appointment_id=appointment_id,
-                prediction=pred,
-                decision=decision,
-                deterministic_checks=[abstain_reason, "Booking remains confirmed"],
-                request_id=request_id,
-            )
-
-        det_checks = self._policy.evaluate_deterministic_checks(features)
-        error_code = ""
-        outcome_status = "AI_SCORED"
-
-        if not self._config.ai_enabled:
-            res = self._run_rules_fallback(features, "AI feature flag is OFF")
-            outcome_status = "AI_DISABLED_RULES"
-        elif self._cb.is_open():
-            res = self._run_rules_fallback(features, "Circuit breaker open")
-            outcome_status = "CIRCUIT_BREAKER_FALLBACK"
-            error_code = "CIRCUIT_OPEN"
-        else:
-            try:
-                res = self._call_provider_with_timeout(features)
-                self._cb.record_success()
-                if res.provider_name == "rules_only":
-                    outcome_status = "RULES_ONLY_SELECTED"
-            except (ProviderError, ValidationError, Exception) as exc:
-                self._cb.record_failure()
-                error_code = getattr(exc, "error_code", "PROVIDER_ERROR")
-                res = self._run_rules_fallback(features, str(exc))
-                outcome_status = "FALLBACK_TRIGGERED"
-
-        total_latency_ms = round((time.perf_counter() - t0) * 1000.0, 3)
-        decision = self._policy.evaluate(res)
+        """Persist AIPrediction and audit log, failing closed on AuditWriteError."""
         pred = self._policy.build_prediction_record(appointment_id, res, decision)
-
         try:
             self._audit.log_event(
                 request_id=request_id,
                 event_key=event_key,
                 model_version=res.model_version,
                 outcome=outcome_status,
-                output_summary=(
-                    f"tier={pred.risk_tier}, prob={pred.risk_probability:.4f}, "
-                    f"action={pred.recommended_action}, status={pred.review_status}"
-                ),
-                latency_ms=total_latency_ms,
+                output_summary=output_summary,
+                latency_ms=latency_ms,
                 confidence=res.confidence,
                 prediction_ref=pred.prediction_id,
                 error_code=error_code,
@@ -366,4 +304,88 @@ class RiskAssessmentWorker:
             decision=decision,
             deterministic_checks=det_checks,
             request_id=request_id,
+        )
+
+    def _assess_validated_outcome(
+        self,
+        appointment_id: str,
+        event_key: str,
+        outcome_valid: bool,
+        features: ValidatedFeatures | None,
+        abstain_reason: str,
+        record_idempotency: bool,
+    ) -> AssessmentRunResult:
+        request_id = f"REQ-{uuid.uuid4().hex[:8].upper()}"
+        t0 = time.perf_counter()
+
+        if not outcome_valid or features is None:
+            abstain_res = StandardPredictionResult(
+                risk_probability=0.0,
+                confidence=0.0,
+                predicted_label=0,
+                risk_tier="unknown",
+                model_version="abstention-policy",
+                latency_ms=round((time.perf_counter() - t0) * 1000.0, 3),
+                quality_status="ABSTAIN_INSUFFICIENT_DATA",
+                provider_name="rules_only",
+                explanation=[abstain_reason],
+                used_fallback=False,
+                fallback_reason=abstain_reason,
+            )
+            decision = self._policy.evaluate(abstain_res)
+            return self._persist_prediction_and_audit(
+                appointment_id=appointment_id,
+                event_key=event_key,
+                request_id=request_id,
+                res=abstain_res,
+                decision=decision,
+                det_checks=[abstain_reason, "Booking remains confirmed"],
+                outcome_status="ABSTAINED",
+                output_summary=abstain_reason,
+                latency_ms=abstain_res.latency_ms,
+                error_code="INSUFFICIENT_OR_STALE_DATA",
+                record_idempotency=False,
+            )
+
+        det_checks = self._policy.evaluate_deterministic_checks(features)
+        error_code = ""
+        outcome_status = "AI_SCORED"
+
+        if not self._config.ai_enabled:
+            res = self._run_rules_fallback(features, "AI feature flag is OFF")
+            outcome_status = "AI_DISABLED_RULES"
+        elif self._cb.is_open():
+            res = self._run_rules_fallback(features, "Circuit breaker open")
+            outcome_status = "CIRCUIT_BREAKER_FALLBACK"
+            error_code = "CIRCUIT_OPEN"
+        else:
+            try:
+                res = self._call_provider_with_timeout(features)
+                self._cb.record_success()
+                if res.provider_name == "rules_only":
+                    outcome_status = "RULES_ONLY_SELECTED"
+            except (ProviderError, ValidationError, Exception) as exc:
+                self._cb.record_failure()
+                error_code = getattr(exc, "error_code", "PROVIDER_ERROR")
+                res = self._run_rules_fallback(features, str(exc))
+                outcome_status = "FALLBACK_TRIGGERED"
+
+        total_latency_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+        decision = self._policy.evaluate(res)
+        summary = (
+            f"tier={res.risk_tier}, prob={res.risk_probability:.4f}, "
+            f"action={decision.recommended_action}, status={decision.review_status}"
+        )
+        return self._persist_prediction_and_audit(
+            appointment_id=appointment_id,
+            event_key=event_key,
+            request_id=request_id,
+            res=res,
+            decision=decision,
+            det_checks=det_checks,
+            outcome_status=outcome_status,
+            output_summary=summary,
+            latency_ms=total_latency_ms,
+            error_code=error_code,
+            record_idempotency=record_idempotency,
         )
